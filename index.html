@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDS Master AI Tutor · T'way Air</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════════
+   DESIGN TOKENS & THEMES
+══════════════════════════════════════════════════════════ */
+:root {
+  --bg:          #0D1117;
+  --bg2:         #161B22;
+  --bg3:         #21262D;
+  --bg4:         #2D333B;
+  --border:      #30363D;
+  --border2:     #444C56;
+  --fg:          #E6EDF3;
+  --fg2:         #8B949E;
+  --fg3:         #6E7681;
+  --accent:      #8B5CF6;
+  --accent2:     #A78BFA;
+  --accent-dim:  rgba(139,92,246,0.14);
+  --green:       #3FB950;
+  --red:         #F85149;
+  --yellow:      #D29922;
+  --amber:       #F0A500;
+  --header-h:    52px;
+  --left-w:      56%;
+  --font-ui:     'Sora', 'Noto Sans KR', sans-serif;
+  --font-mono:   'JetBrains Mono', monospace;
+  --font-ko:     'Noto Sans KR', sans-serif;
+}
+body.light {
+  --bg:         #F5F6FA;
+  --bg2:        #FFFFFF;
+  --bg3:        #EEF0F3;
+  --bg4:        #E3E5E8;
+  --border:     #D8DADD;
+  --border2:    #C0C2C6;
+  --fg:         #1A1B1E;
+  --fg2:        #4A4D55;
+  --fg3:        #888B93;
+  --accent:     #7C3AED;
+  --accent2:    #8B5CF6;
+  --accent-dim: rgba(124,58,237,0.1);
+  --green:      #16A34A;
+  --red:        #DC2626;
+  --yellow:     #B45309;
+  --amber:      #92400E;
+}
+
+/* ═══════ RESET & BASE ═══════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: var(--font-ko); font-size: 14px;
+  background: var(--bg); color: var(--fg); overflow: hidden; }
+
+/* ═══════ SCROLLBAR ══════════════════════════════════════ */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--fg3); }
+
+/* ═══════ HEADER ═════════════════════════════════════════ */
+#header {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
+  background: var(--bg2); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px; padding: 0 12px; z-index: 100;
+}
+.logo {
+  font-family: var(--font-mono); font-size: 12.5px; font-weight: 500;
+  color: var(--accent2); white-space: nowrap; letter-spacing: 0.2px;
+  user-select: none;
+}
+.logo em { color: var(--fg3); font-style: normal; }
+.h-div { width: 1px; height: 24px; background: var(--border); flex-shrink: 0; }
+.h-sel {
+  background: var(--bg3); border: 1px solid var(--border); color: var(--fg);
+  padding: 4px 9px; border-radius: 6px; font-size: 12px;
+  font-family: var(--font-ko); cursor: pointer; outline: none;
+  transition: border-color .15s;
+}
+.h-sel:focus { border-color: var(--accent); }
+.h-btn {
+  background: var(--bg3); border: 1px solid var(--border); color: var(--fg2);
+  padding: 5px 11px; border-radius: 6px; font-size: 12px;
+  font-family: var(--font-ko); cursor: pointer; transition: all .15s;
+  white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
+}
+.h-btn:hover { border-color: var(--accent); color: var(--accent2); background: var(--accent-dim); }
+.h-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent2); }
+.h-spacer { flex: 1; }
+.h-api {
+  background: var(--bg3); border: 1px solid var(--border); color: var(--fg);
+  padding: 4px 9px; border-radius: 6px; font-size: 11px;
+  font-family: var(--font-mono); width: 235px; outline: none; transition: border-color .15s;
+}
+.h-api:focus { border-color: var(--accent); }
+.h-api::placeholder { color: var(--fg3); }
+.page-badge {
+  font-family: var(--font-mono); font-size: 11px; color: var(--fg3);
+  background: var(--bg3); border: 1px solid var(--border);
+  padding: 3px 8px; border-radius: 5px; white-space: nowrap;
+}
+
+/* ═══════ MAIN LAYOUT ════════════════════════════════════ */
+#main {
+  position: fixed; top: var(--header-h); left: 0; right: 0; bottom: 0;
+  display: flex;
+}
+#left-panel {
+  width: var(--left-w); display: flex; flex-direction: column;
+  border-right: 1px solid var(--border); flex-shrink: 0; min-width: 320px;
+}
+#right-panel { flex: 1; min-width: 280px; display: flex; flex-direction: column; overflow: hidden; }
+
+/* ═══════ PDF VIEWER ═════════════════════════════════════ */
+#pdf-viewport {
+  flex: 1; overflow: auto; background: var(--bg3);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 20px; position: relative;
+}
+#pdf-placeholder {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  text-align: center; color: var(--fg3); user-select: none; pointer-events: none;
+}
+#pdf-placeholder .ph-icon { font-size: 52px; margin-bottom: 14px; }
+#pdf-placeholder p { font-size: 13px; line-height: 1.8; }
+#pdf-placeholder small { font-size: 11px; color: var(--fg3); }
+
+#page-wrapper {
+  position: relative; background: #fff; flex-shrink: 0;
+  box-shadow: 0 4px 24px rgba(0,0,0,.45); border-radius: 1px;
+  display: none;
+}
+#pdf-canvas { display: block; }
+#draw-canvas {
+  position: absolute; top: 0; left: 0; cursor: default;
+  pointer-events: none; /* enabled only in pen mode */
+}
+
+/* ═══════ PDF TOOLBAR ════════════════════════════════════ */
+#pdf-toolbar {
+  height: 46px; background: var(--bg2); border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 4px; padding: 0 10px; flex-shrink: 0;
+}
+.tb-btn {
+  background: transparent; border: 1px solid transparent; color: var(--fg2);
+  padding: 4px 9px; border-radius: 5px; font-size: 13px; cursor: pointer;
+  transition: all .12s; white-space: nowrap; font-family: var(--font-ko);
+}
+.tb-btn:hover { background: var(--bg3); color: var(--fg); }
+.tb-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent2); }
+.tb-div { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
+#page-input {
+  width: 44px; text-align: center; background: var(--bg3);
+  border: 1px solid var(--border); color: var(--fg);
+  padding: 3px 5px; border-radius: 4px; font-size: 12px;
+  font-family: var(--font-mono); outline: none; transition: border-color .15s;
+}
+#page-input:focus { border-color: var(--accent); }
+.pg-total { font-size: 12px; color: var(--fg3); font-family: var(--font-mono); }
+#btn-analyze {
+  margin-left: auto; background: var(--accent-dim); border: 1px solid var(--accent);
+  color: var(--accent2); padding: 4px 11px; border-radius: 5px;
+  font-size: 11.5px; cursor: pointer; font-family: var(--font-ko); font-weight: 500;
+  transition: all .15s;
+}
+#btn-analyze:hover { background: var(--accent); color: white; }
+#pen-options {
+  display: none; align-items: center; gap: 6px; margin-left: 4px;
+}
+#pen-color { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border2);
+  cursor: pointer; overflow: hidden; padding: 0; }
+#pen-size { width: 70px; accent-color: var(--accent); }
+
+/* ═══════ RESIZE HANDLE ══════════════════════════════════ */
+#resize-handle {
+  width: 3px; background: var(--border); cursor: col-resize; flex-shrink: 0;
+  transition: background .15s; position: relative; z-index: 10;
+}
+#resize-handle:hover, #resize-handle.dragging { background: var(--accent); }
+
+/* ═══════ RIGHT PANEL TABS ═══════════════════════════════ */
+#tab-bar {
+  display: flex; border-bottom: 1px solid var(--border);
+  background: var(--bg2); flex-shrink: 0;
+}
+.tab-btn {
+  padding: 10px 15px; font-size: 12px; font-weight: 500; font-family: var(--font-ko);
+  background: none; border: none; color: var(--fg2); cursor: pointer;
+  border-bottom: 2px solid transparent; transition: all .15s; white-space: nowrap;
+}
+.tab-btn:hover { color: var(--fg); }
+.tab-btn.active { color: var(--accent2); border-bottom-color: var(--accent); }
+.tab-pane { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+.tab-pane.active { display: flex; }
+
+/* ═══════ CHAT ════════════════════════════════════════════ */
+#chat-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.chat-row { display: flex; }
+.chat-row.user { justify-content: flex-end; }
+.chat-row.ai { justify-content: flex-start; }
+.chat-row.sys { justify-content: center; }
+.bubble {
+  max-width: 88%; padding: 9px 13px; border-radius: 10px;
+  font-size: 13px; line-height: 1.65;
+}
+.bubble.user {
+  background: var(--accent-dim); border: 1px solid var(--accent);
+  color: var(--fg); border-bottom-right-radius: 2px;
+}
+.bubble.ai {
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--fg); border-bottom-left-radius: 2px;
+}
+.bubble.sys { background: none; border: none; color: var(--fg3); font-size: 11px; font-style: italic; }
+#chat-input-row {
+  display: flex; gap: 8px; padding: 10px;
+  background: var(--bg2); border-top: 1px solid var(--border); flex-shrink: 0;
+}
+#chat-input {
+  flex: 1; background: var(--bg3); border: 1px solid var(--border); color: var(--fg);
+  padding: 8px 12px; border-radius: 8px; font-family: var(--font-ko); font-size: 13px;
+  outline: none; resize: none; line-height: 1.5; min-height: 38px; max-height: 110px;
+  transition: border-color .15s;
+}
+#chat-input:focus { border-color: var(--accent); }
+#chat-send {
+  background: var(--accent); border: none; color: white;
+  padding: 8px 14px; border-radius: 8px; cursor: pointer;
+  font-size: 16px; transition: opacity .15s; flex-shrink: 0; align-self: flex-end;
+}
+#chat-send:hover { opacity: .85; }
+#chat-send:disabled { opacity: .38; cursor: not-allowed; }
+
+/* ═══════ EXAM PANE ═══════════════════════════════════════ */
+#exam-topbar {
+  padding: 9px 12px; background: var(--bg2); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+}
+#exam-timer {
+  font-family: var(--font-mono); font-size: 20px; font-weight: 600;
+  color: var(--amber); background: var(--bg3); padding: 3px 12px;
+  border-radius: 6px; border: 1px solid var(--border); min-width: 76px;
+  text-align: center; display: none;
+}
+#exam-timer.warn { color: var(--red); animation: blink 1s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.45} }
+#unanswered-lbl {
+  font-size: 12px; font-weight: 600; background: var(--bg3);
+  padding: 4px 10px; border-radius: 5px; border: 1px solid var(--border); display: none;
+}
+.red-txt { color: var(--red); }
+.green-txt { color: var(--green); }
+#exam-nav {
+  display: none; flex-wrap: wrap; gap: 4px; padding: 7px 12px;
+  background: var(--bg2); border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.q-nav {
+  width: 27px; height: 23px; border-radius: 4px; border: 1.5px solid var(--border2);
+  background: var(--bg3); color: var(--fg3); font-size: 10px; font-weight: 700;
+  cursor: pointer; transition: all .12s;
+}
+.q-nav:hover { border-color: var(--accent); color: var(--accent2); }
+.q-nav.an-easy { background: rgba(63,185,80,.15); border-color: var(--green); color: var(--green); }
+.q-nav.an-med { background: rgba(210,153,34,.15); border-color: var(--yellow); color: var(--yellow); }
+.q-nav.an-hard { background: rgba(248,81,73,.15); border-color: var(--red); color: var(--red); }
+
+#exam-scroll { flex: 1; overflow-y: auto; padding: 12px; }
+.exam-card {
+  background: var(--bg2); border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 14px; margin-bottom: 10px; transition: border-color .2s;
+}
+.diff-chip {
+  display: inline-block; font-size: 10px; font-weight: 700;
+  padding: 2px 10px; border-radius: 20px; margin-bottom: 8px; border: 1px solid;
+}
+.chip-easy { color: var(--green); border-color: var(--green); background: rgba(63,185,80,.12); }
+.chip-med { color: var(--yellow); border-color: var(--yellow); background: rgba(210,153,34,.12); }
+.chip-hard { color: var(--red); border-color: var(--red); background: rgba(248,81,73,.12); }
+.exam-q { font-size: 13.5px; font-weight: 600; color: var(--fg); margin-bottom: 10px; line-height: 1.6; }
+.exam-opt {
+  display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px;
+  border-radius: 6px; cursor: pointer; border: 1px solid transparent;
+  margin-bottom: 4px; transition: all .12s; font-size: 13px; color: var(--fg2); line-height: 1.5;
+}
+.exam-opt:hover { background: var(--bg3); border-color: var(--border); color: var(--fg); }
+.exam-opt input[type=radio] { margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+.exam-opt.opt-correct { background: rgba(63,185,80,.1); border-color: var(--green); color: var(--green); }
+.exam-opt.opt-wrong { background: rgba(248,81,73,.1); border-color: var(--red); color: var(--red); }
+.exam-expl {
+  margin-top: 9px; padding: 8px 12px; background: var(--bg3);
+  border-radius: 6px; font-size: 12px; color: var(--fg2); line-height: 1.7;
+  border-left: 3px solid var(--accent);
+}
+.exam-card.card-correct { border-color: var(--green); background: rgba(63,185,80,.04); }
+.exam-card.card-wrong { border-color: var(--red); background: rgba(248,81,73,.04); }
+
+.result-box {
+  margin-bottom: 14px; padding: 22px; border-radius: 12px; text-align: center; border: 2px solid;
+}
+.result-box.pass { border-color: var(--green); background: rgba(63,185,80,.07); }
+.result-box.fail { border-color: var(--red); background: rgba(248,81,73,.07); }
+.result-score { font-size: 44px; font-weight: 700; font-family: var(--font-mono); line-height: 1; margin-bottom: 4px; }
+.result-label { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
+.result-sub { font-size: 12px; color: var(--fg2); margin-top: 4px; line-height: 1.7; }
+
+/* ═══════ HISTORY TAB ════════════════════════════════════ */
+#history-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.hist-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
+  padding: 12px 14px; cursor: pointer; transition: border-color .15s;
+}
+.hist-card:hover { border-color: var(--border2); }
+.hist-score { font-family: var(--font-mono); font-size: 20px; font-weight: 700; }
+.hist-score.pass { color: var(--green); }
+.hist-score.fail { color: var(--red); }
+.hist-meta { font-size: 11px; color: var(--fg3); margin-top: 2px; }
+.hist-wrong-hint { font-size: 11px; color: var(--red); margin-top: 6px; }
+
+/* ═══════ BOOKMARKS TAB ══════════════════════════════════ */
+#bm-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.bm-item {
+  display: flex; align-items: center; gap: 8px; background: var(--bg2);
+  border: 1px solid var(--border); border-radius: 7px; padding: 8px 12px;
+  cursor: pointer; transition: border-color .15s;
+}
+.bm-item:hover { border-color: var(--accent); }
+.bm-pg { font-family: var(--font-mono); font-size: 11px; color: var(--accent2); width: 48px; flex-shrink: 0; }
+.bm-name { flex: 1; font-size: 12px; }
+.bm-del {
+  color: var(--fg3); font-size: 13px; cursor: pointer;
+  background: none; border: none; padding: 2px 6px; border-radius: 4px; transition: all .12s;
+}
+.bm-del:hover { color: var(--red); background: rgba(248,81,73,.1); }
+
+/* ═══════ EMPTY STATE ════════════════════════════════════ */
+.empty { text-align: center; color: var(--fg3); padding: 40px 20px; font-size: 13px; line-height: 2; }
+.empty .ei { font-size: 38px; margin-bottom: 10px; }
+
+/* ═══════ MODALS ═════════════════════════════════════════ */
+.modal-bg {
+  position: fixed; inset: 0; background: rgba(0,0,0,.72);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 300; backdrop-filter: blur(3px);
+}
+.modal-bg.hidden { display: none; }
+.modal {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+  width: 440px; max-height: 82vh; overflow-y: auto; padding: 26px;
+  box-shadow: 0 24px 64px rgba(0,0,0,.6);
+}
+.modal h2 { font-size: 16px; font-weight: 600; margin-bottom: 18px; color: var(--accent2); }
+.m-row { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; }
+.m-lbl { font-size: 13px; color: var(--fg2); width: 88px; flex-shrink: 0; }
+.m-inp {
+  flex: 1; background: var(--bg3); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 10px; border-radius: 6px; font-family: var(--font-ko); font-size: 13px; outline: none;
+}
+.m-inp:focus { border-color: var(--accent); }
+.preset-row { display: flex; gap: 8px; margin-bottom: 18px; }
+.preset-btn {
+  flex: 1; padding: 10px 4px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg3); color: var(--fg2); cursor: pointer;
+  font-size: 11px; font-family: var(--font-ko); text-align: center; line-height: 1.5; transition: all .15s;
+}
+.preset-btn:hover { border-color: var(--accent); color: var(--accent2); background: var(--accent-dim); }
+.m-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+.btn-ok {
+  background: var(--accent); border: none; color: white;
+  padding: 8px 20px; border-radius: 7px; font-family: var(--font-ko);
+  font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity .15s;
+}
+.btn-ok:hover { opacity: .85; }
+.btn-cancel {
+  background: var(--bg3); border: 1px solid var(--border); color: var(--fg);
+  padding: 8px 16px; border-radius: 7px; font-family: var(--font-ko);
+  font-size: 13px; cursor: pointer; transition: all .15s;
+}
+.btn-cancel:hover { border-color: var(--border2); }
+
+/* ─── Search modal ─── */
+#m-search { max-width: 500px; }
+#search-q {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border); color: var(--fg);
+  padding: 8px 12px; border-radius: 8px; font-family: var(--font-ko); font-size: 13px;
+  outline: none; margin-bottom: 8px; transition: border-color .15s;
+}
+#search-q:focus { border-color: var(--accent); }
+#search-count { font-size: 12px; color: var(--fg3); margin-bottom: 8px; }
+#search-results { max-height: 310px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.sr-item {
+  padding: 7px 12px; border-radius: 6px; cursor: pointer; background: var(--bg3);
+  border: 1px solid transparent; transition: all .12s; font-size: 12px; color: var(--fg2); line-height: 1.5;
+}
+.sr-item:hover { border-color: var(--accent); color: var(--fg); }
+.sr-pg { font-family: var(--font-mono); color: var(--accent2); font-size: 11px; margin-right: 6px; }
+
+/* ─── Progress modal ─── */
+#m-progress { width: 480px; }
+.prog-row { margin-bottom: 13px; }
+.prog-file { font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+.prog-bar { background: var(--bg3); height: 7px; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+.prog-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width .4s; }
+.prog-sub { font-size: 11px; color: var(--fg3); margin-top: 3px; }
+
+/* ─── History detail modal ─── */
+#m-hist-det { width: 580px; max-height: 88vh; }
+.wn-item { background: var(--bg3); border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; }
+.wn-q { font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+.wn-w { color: var(--red); font-size: 12px; }
+.wn-c { color: var(--green); font-size: 12px; margin-top: 2px; }
+.wn-expl { font-size: 11px; color: var(--fg3); margin-top: 4px; }
+
+/* ═══════ LOADING DOTS ═══════════════════════════════════ */
+.dots span {
+  display: inline-block; width: 6px; height: 6px; background: var(--fg3);
+  border-radius: 50%; margin: 0 2px; animation: dotBounce 1.2s infinite;
+}
+.dots span:nth-child(2) { animation-delay: .2s; }
+.dots span:nth-child(3) { animation-delay: .4s; }
+@keyframes dotBounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }
+
+/* ═══════ SPINNER ════════════════════════════════════════ */
+.spin {
+  display: inline-block; width: 16px; height: 16px;
+  border: 2px solid var(--border); border-top-color: var(--accent2);
+  border-radius: 50%; animation: spinA .7s linear infinite; vertical-align: middle;
+}
+@keyframes spinA { to { transform: rotate(360deg); } }
+
+/* ═══════ PDF LOADING OVERLAY ════════════════════════════ */
+#pdf-loading {
+  position: absolute; inset: 0; background: rgba(13,17,23,.85);
+  display: none; align-items: center; justify-content: center;
+  flex-direction: column; gap: 12px; z-index: 10;
+}
+#pdf-loading p { font-size: 13px; color: var(--fg2); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ HEADER ═══════════════════════════ -->
+<div id="header">
+  <div class="logo">SDS<em>·</em>AI<em>·</em>TUTOR</div>
+  <div class="h-div"></div>
+  <select id="fleet-sel" class="h-sel" title="기종 선택">
+    <option value="B737NG">B737-800/NG</option>
+    <option value="B737MAX">B737 MAX 8</option>
+    <option value="B777">B777-300ER</option>
+    <option value="A330">A330-200/300</option>
+  </select>
+  <label class="h-btn" for="pdf-file" style="cursor:pointer;">📂 PDF 열기</label>
+  <input type="file" id="pdf-file" accept=".pdf" style="display:none">
+  <span class="page-badge" id="page-badge">— / —</span>
+  <div class="h-spacer"></div>
+  <button class="h-btn" id="btn-add-bm">🔖 북마크 추가</button>
+  <button class="h-btn" id="btn-open-search">🔍 검색</button>
+  <button class="h-btn" id="btn-open-prog">📈 진도</button>
+  <div class="h-div"></div>
+  <button class="h-btn" id="btn-theme">☀️</button>
+  <input type="password" class="h-api" id="api-key" placeholder="Gemini API Key (저장됨)">
+</div>
+
+<!-- ═══════════════════════ MAIN ══════════════════════════════ -->
+<div id="main">
+
+  <!-- LEFT: PDF Viewer -->
+  <div id="left-panel">
+    <div id="pdf-viewport">
+      <div id="pdf-placeholder">
+        <div class="ph-icon">✈️</div>
+        <p>PDF 파일을 열어 학습을 시작하세요<br><small>상단 [PDF 열기] 버튼 클릭 · SDS 파일은 로컬에서만 처리됩니다</small></p>
+      </div>
+      <div id="page-wrapper">
+        <canvas id="pdf-canvas"></canvas>
+        <canvas id="draw-canvas"></canvas>
+      </div>
+      <div id="pdf-loading">
+        <div class="spin" style="width:28px;height:28px;border-width:3px;"></div>
+        <p id="pdf-loading-txt">PDF 로딩 중…</p>
+      </div>
+    </div>
+
+    <!-- PDF Toolbar -->
+    <div id="pdf-toolbar">
+      <button class="tb-btn" id="btn-first" title="첫 페이지">⏮</button>
+      <button class="tb-btn" id="btn-prev" title="이전 (←)">◀</button>
+      <input type="number" id="page-input" min="1" value="1">
+      <span class="pg-total" id="pg-total">/ —</span>
+      <button class="tb-btn" id="btn-next" title="다음 (→)">▶</button>
+      <button class="tb-btn" id="btn-last" title="마지막 페이지">⏭</button>
+      <div class="tb-div"></div>
+      <button class="tb-btn active" id="btn-hand" title="이동 모드">✋ 이동</button>
+      <button class="tb-btn" id="btn-pen" title="펜 필기">✏️ 펜</button>
+      <div id="pen-options">
+        <input type="color" id="pen-color" value="#EF5350" title="펜 색상">
+        <input type="range" id="pen-size" min="1" max="8" value="2.5" step="0.5" title="펜 굵기">
+      </div>
+      <div class="tb-div"></div>
+      <button class="tb-btn" id="btn-zi">🔎+</button>
+      <button class="tb-btn" id="btn-zo">🔎−</button>
+      <button class="tb-btn" id="btn-zfit">맞춤</button>
+      <div class="tb-div"></div>
+      <button class="tb-btn" id="btn-clr-annot">지우개</button>
+      <button id="btn-analyze">🤖 현재 페이지 AI 분석</button>
+    </div>
+  </div>
+
+  <div id="resize-handle"></div>
+
+  <!-- RIGHT: Tabs -->
+  <div id="right-panel">
+    <div id="tab-bar">
+      <button class="tab-btn active" data-tab="chat">💬 AI 채팅</button>
+      <button class="tab-btn" data-tab="exam">📝 시험</button>
+      <button class="tab-btn" data-tab="history">📊 시험 이력</button>
+      <button class="tab-btn" data-tab="bookmarks">🔖 북마크</button>
+    </div>
+
+    <!-- ── CHAT TAB ───────────────────────────────────── -->
+    <div id="pane-chat" class="tab-pane active">
+      <div id="chat-body"></div>
+      <div id="chat-input-row">
+        <textarea id="chat-input" rows="1" placeholder="질문 입력… (Enter: 전송, Shift+Enter: 줄바꿈)"></textarea>
+        <button id="chat-send">➤</button>
+      </div>
+    </div>
+
+    <!-- ── EXAM TAB ───────────────────────────────────── -->
+    <div id="pane-exam" class="tab-pane">
+      <div id="exam-topbar">
+        <button class="h-btn" id="btn-start-exam">⚙️ 시험 출제</button>
+        <div id="exam-timer">00:00</div>
+        <div id="unanswered-lbl">—</div>
+        <div class="h-spacer"></div>
+        <button class="h-btn" id="btn-pause" style="display:none">⏸ 일시정지</button>
+        <button class="h-btn" id="btn-submit" style="display:none">✅ 제출</button>
+      </div>
+      <div id="exam-nav"></div>
+      <div id="exam-scroll">
+        <div class="empty"><div class="ei">📋</div>PDF를 열고 [시험 출제] 버튼을 눌러<br>AI 기출 문제를 생성하세요</div>
+      </div>
+    </div>
+
+    <!-- ── HISTORY TAB ────────────────────────────────── -->
+    <div id="pane-history" class="tab-pane">
+      <div id="history-scroll"></div>
+    </div>
+
+    <!-- ── BOOKMARKS TAB ──────────────────────────────── -->
+    <div id="pane-bookmarks" class="tab-pane">
+      <div id="bm-scroll"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MODALS ════════════════════════════════════ -->
+<!-- Exam Settings -->
+<div class="modal-bg hidden" id="mb-exam">
+  <div class="modal">
+    <h2>⚙️ 시험 출제 설정</h2>
+    <div class="m-row">
+      <span class="m-lbl">📋 문항 수</span>
+      <input type="number" class="m-inp" id="ex-q-cnt" min="5" max="30" value="20">
+      <span style="font-size:12px;color:var(--fg3)">문항</span>
+    </div>
+    <div class="m-row">
+      <span class="m-lbl">⏱️ 제한 시간</span>
+      <input type="number" class="m-inp" id="ex-t-min" min="5" max="90" value="50">
+      <span style="font-size:12px;color:var(--fg3)">분</span>
+    </div>
+    <div class="preset-row">
+      <button class="preset-btn" onclick="setPreset(5,10)">⚡ 퀵 퀴즈<br><small>5문항 / 10분</small></button>
+      <button class="preset-btn" onclick="setPreset(20,50)">📝 표준 시험<br><small>20문항 / 50분</small></button>
+      <button class="preset-btn" onclick="setPreset(30,75)">🏋️ 모의고사<br><small>30문항 / 75분</small></button>
+    </div>
+    <div class="m-actions">
+      <button class="btn-cancel" onclick="closeModal('mb-exam')">취소</button>
+      <button class="btn-ok" onclick="confirmExam()">✅ 출제 시작</button>
+    </div>
+  </div>
+</div>
+
+<!-- Search -->
+<div class="modal-bg hidden" id="mb-search">
+  <div class="modal" id="m-search">
+    <h2>🔍 PDF 내 검색</h2>
+    <input type="text" id="search-q" placeholder="검색어 입력 후 Enter…">
+    <div id="search-count"></div>
+    <div id="search-results"></div>
+    <div class="m-actions" style="margin-top:12px">
+      <button class="btn-cancel" onclick="closeModal('mb-search')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Progress -->
+<div class="modal-bg hidden" id="mb-prog">
+  <div class="modal" id="m-progress">
+    <h2>📈 학습 진도 현황</h2>
+    <div id="prog-content"></div>
+    <div class="m-actions" style="margin-top:12px">
+      <button class="btn-cancel" onclick="closeModal('mb-prog')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- History Detail -->
+<div class="modal-bg hidden" id="mb-hist">
+  <div class="modal" id="m-hist-det">
+    <h2>📝 오답 노트</h2>
+    <div id="hist-det-content"></div>
+    <div class="m-actions" style="margin-top:12px">
+      <button class="btn-cancel" onclick="closeModal('mb-hist')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ JAVASCRIPT ════════════════════════════ -->
+<script>
+'use strict';
+
+/* ── PDF.js ───────────────────────────────────────────── */
+const PDFJS = window['pdfjs-dist/build/pdf'] || window.pdfjsLib;
+if (PDFJS) PDFJS.GlobalWorkerOptions.workerSrc =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+/* ── LocalStorage Helper ──────────────────────────────── */
+const LS = {
+  get(k, d = null) { try { const v = localStorage.getItem(k); return v != null ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+/* ── App State ────────────────────────────────────────── */
+let pdfDoc = null, curPage = 1, totalPg = 0, scale = 1.5;
+let curFleet = 'B737NG', curFile = '';
+let curTool = 'hand', isDrawing = false, drawPath = [], drawPts = [];
+let pageTextCache = {};
+
+let chatHistory = [];
+let quizData = [], userAnswers = {}, examRunning = false, examPaused = false, examDone = false;
+let examRemain = 0, examTotal = 0, examInterval = null;
+
+let bookmarks = LS.get('sds_bookmarks', {});
+let annotations = LS.get('sds_annotations', {});
+let examHistory = LS.get('sds_exam_history', []);
+let progressData = LS.get('sds_progress', {});
+let settings = LS.get('sds_settings', { theme: 'dark' });
+
+/* ── Theme ────────────────────────────────────────────── */
+function applyTheme() {
+  document.body.classList.toggle('light', settings.theme === 'light');
+  document.getElementById('btn-theme').textContent = settings.theme === 'light' ? '🌙' : '☀️';
+}
+document.getElementById('btn-theme').onclick = () => {
+  settings.theme = settings.theme === 'dark' ? 'light' : 'dark';
+  LS.set('sds_settings', settings); applyTheme();
+};
+applyTheme();
+
+/* ── API Key ──────────────────────────────────────────── */
+(function initApiKey() {
+  const saved = LS.get('sds_api_key', '');
+  if (saved) document.getElementById('api-key').value = saved;
+})();
+document.getElementById('api-key').addEventListener('input', function () {
+  if (this.value.trim()) LS.set('sds_api_key', this.value.trim());
+});
+function getKey() {
+  const v = document.getElementById('api-key').value.trim();
+  if (v) { LS.set('sds_api_key', v); return v; }
+  return LS.get('sds_api_key', '');
+}
+
+/* ── Fleet ────────────────────────────────────────────── */
+document.getElementById('fleet-sel').addEventListener('change', function () { curFleet = this.value; });
+
+/* ── PDF Open ─────────────────────────────────────────── */
+document.getElementById('pdf-file').addEventListener('change', async function (e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  this.value = '';
+  await openPdf(file);
+});
+
+async function openPdf(file) {
+  if (!PDFJS) { alert('PDF.js CDN 로드 실패. 인터넷 연결을 확인하세요.'); return; }
+  curFile = file.name;
+  curFleet = document.getElementById('fleet-sel').value;
+  pageTextCache = {};
+
+  showPdfLoading(true, 'PDF 로딩 중…');
+  try {
+    const buf = await file.arrayBuffer();
+    showPdfLoading(true, '페이지 분석 중…');
+    pdfDoc = await PDFJS.getDocument({ data: buf }).promise;
+    totalPg = pdfDoc.numPages;
+    curPage = 1;
+
+    document.getElementById('pdf-placeholder').style.display = 'none';
+    document.getElementById('page-wrapper').style.display = 'block';
+    document.getElementById('pg-total').textContent = `/ ${totalPg}`;
+    document.getElementById('page-input').max = totalPg;
+
+    await renderPage(curPage);
+    initChatSession();
+
+    // Progress
+    const pk = progKey();
+    if (!progressData[pk]) progressData[pk] = { pages: [] };
+    trackPage();
+  } catch (err) {
+    alert('PDF 열기 실패: ' + err.message);
+  } finally {
+    showPdfLoading(false);
+  }
+}
+
+function showPdfLoading(show, txt = '') {
+  const el = document.getElementById('pdf-loading');
+  el.style.display = show ? 'flex' : 'none';
+  if (txt) document.getElementById('pdf-loading-txt').textContent = txt;
+}
+
+/* ── Page Render ──────────────────────────────────────── */
+async function renderPage(pn) {
+  if (!pdfDoc) return;
+  pn = Math.max(1, Math.min(totalPg, pn));
+  curPage = pn;
+  updatePageUI();
+
+  const page = await pdfDoc.getPage(pn);
+  const vp = page.getViewport({ scale });
+
+  const c = document.getElementById('pdf-canvas');
+  const dc = document.getElementById('draw-canvas');
+  const wrap = document.getElementById('page-wrapper');
+
+  c.width = vp.width; c.height = vp.height;
+  dc.width = vp.width; dc.height = vp.height;
+  wrap.style.width = vp.width + 'px';
+  wrap.style.height = vp.height + 'px';
+
+  const ctx = c.getContext('2d');
+  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+
+  redrawAnnotations();
+  trackPage();
+}
+
+function updatePageUI() {
+  document.getElementById('page-badge').textContent = `${curPage} / ${totalPg}`;
+  document.getElementById('page-input').value = curPage;
+}
+
+function goToPage(pn) { if (pdfDoc) renderPage(pn); }
+
+/* ── Navigation ───────────────────────────────────────── */
+document.getElementById('btn-first').onclick = () => goToPage(1);
+document.getElementById('btn-prev').onclick = () => goToPage(curPage - 1);
+document.getElementById('btn-next').onclick = () => goToPage(curPage + 1);
+document.getElementById('btn-last').onclick = () => goToPage(totalPg);
+document.getElementById('page-input').addEventListener('change', function () {
+  goToPage(parseInt(this.value) || 1);
+});
+
+/* ── Zoom ─────────────────────────────────────────────── */
+document.getElementById('btn-zi').onclick = () => { if (pdfDoc) { scale = Math.min(4, scale * 1.2); renderPage(curPage); } };
+document.getElementById('btn-zo').onclick = () => { if (pdfDoc) { scale = Math.max(0.4, scale / 1.2); renderPage(curPage); } };
+document.getElementById('btn-zfit').onclick = () => {
+  if (!pdfDoc) return;
+  const vp = document.getElementById('pdf-viewport');
+  const ratio = (vp.clientWidth - 40) / (pdfDoc.numPages > 0 ? 595 : 595); // A4 approx
+  scale = Math.max(0.5, Math.min(3, ratio));
+  renderPage(curPage);
+};
+document.getElementById('pdf-viewport').addEventListener('wheel', e => {
+  if (e.ctrlKey || e.metaKey) {
+    e.preventDefault();
+    scale = e.deltaY < 0 ? Math.min(4, scale * 1.1) : Math.max(0.4, scale / 1.1);
+    renderPage(curPage);
+  }
+}, { passive: false });
+
+/* ── Drawing ──────────────────────────────────────────── */
+function setTool(t) {
+  curTool = t;
+  const dc = document.getElementById('draw-canvas');
+  const po = document.getElementById('pen-options');
+
+  document.getElementById('btn-hand').classList.toggle('active', t === 'hand');
+  document.getElementById('btn-pen').classList.toggle('active', t === 'pen');
+
+  if (t === 'pen') {
+    dc.style.pointerEvents = 'auto';
+    dc.style.cursor = 'crosshair';
+    po.style.display = 'flex';
+    document.getElementById('pdf-viewport').style.cursor = 'default';
+  } else {
+    dc.style.pointerEvents = 'none';
+    dc.style.cursor = 'default';
+    po.style.display = 'none';
+    document.getElementById('pdf-viewport').style.cursor = 'grab';
+  }
+}
+document.getElementById('btn-hand').onclick = () => setTool('hand');
+document.getElementById('btn-pen').onclick = () => setTool('pen');
+setTool('hand');
+
+const drawCanvas = document.getElementById('draw-canvas');
+
+drawCanvas.addEventListener('mousedown', e => {
+  if (curTool !== 'pen') return;
+  isDrawing = true;
+  drawPts = [getPos(e)];
+});
+drawCanvas.addEventListener('mousemove', e => {
+  if (!isDrawing || curTool !== 'pen') return;
+  drawPts.push(getPos(e));
+  const ctx = drawCanvas.getContext('2d');
+  redrawAnnotations();
+  strokePath(ctx, drawPts, getPenColor(), getPenSize());
+});
+drawCanvas.addEventListener('mouseup', finishStroke);
+drawCanvas.addEventListener('mouseleave', finishStroke);
+
+function finishStroke() {
+  if (!isDrawing) return;
+  isDrawing = false;
+  if (drawPts.length > 1) {
+    saveAnnotation({ type: 'path', pts: drawPts, color: getPenColor(), size: getPenSize() });
+  }
+  drawPts = [];
+}
+
+function getPos(e) {
+  const r = drawCanvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+function getPenColor() { return document.getElementById('pen-color').value; }
+function getPenSize() { return parseFloat(document.getElementById('pen-size').value) || 2.5; }
+
+function strokePath(ctx, pts, color, size) {
+  if (pts.length < 2) return;
+  ctx.save();
+  ctx.strokeStyle = color; ctx.lineWidth = size;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function annKey() { return `${curFleet}/${curFile}`; }
+function saveAnnotation(ann) {
+  const k = annKey();
+  if (!annotations[k]) annotations[k] = {};
+  if (!annotations[k][curPage]) annotations[k][curPage] = [];
+  annotations[k][curPage].push(ann);
+  LS.set('sds_annotations', annotations);
+  redrawAnnotations();
+}
+function redrawAnnotations() {
+  const dc = document.getElementById('draw-canvas');
+  const ctx = dc.getContext('2d');
+  ctx.clearRect(0, 0, dc.width, dc.height);
+  const anns = annotations[annKey()]?.[curPage] || [];
+  anns.forEach(a => { if (a.type === 'path') strokePath(ctx, a.pts, a.color, a.size); });
+}
+document.getElementById('btn-clr-annot').onclick = () => {
+  if (!curFile) return;
+  if (!confirm(`페이지 ${curPage} 필기를 삭제하시겠습니까?`)) return;
+  const k = annKey();
+  if (annotations[k]) delete annotations[k][curPage];
+  LS.set('sds_annotations', annotations);
+  redrawAnnotations();
+};
+
+/* ── Bookmarks ────────────────────────────────────────── */
+function bmKey() { return `${curFleet}/${curFile}`; }
+document.getElementById('btn-add-bm').onclick = addBookmark;
+
+function addBookmark() {
+  if (!pdfDoc) { alert('PDF를 먼저 열어주세요.'); return; }
+  const name = prompt(`p.${curPage} 북마크 이름:`, `p.${curPage}`);
+  if (!name) return;
+  const k = bmKey();
+  if (!bookmarks[k]) bookmarks[k] = [];
+  bookmarks[k].push({ page: curPage, name });
+  LS.set('sds_bookmarks', bookmarks);
+  renderBookmarksTab();
+}
+
+function renderBookmarksTab() {
+  const el = document.getElementById('bm-scroll');
+  const k = bmKey();
+  const bms = bookmarks[k] || [];
+  if (bms.length === 0) {
+    el.innerHTML = '<div class="empty"><div class="ei">🔖</div>북마크가 없습니다<br><small>PDF를 열고 [북마크 추가] 클릭</small></div>';
+    return;
+  }
+  el.innerHTML = '';
+  bms.forEach((bm, i) => {
+    const d = document.createElement('div');
+    d.className = 'bm-item';
+    d.innerHTML = `<span class="bm-pg">p.${bm.page}</span><span class="bm-name">${bm.name}</span><button class="bm-del" data-i="${i}">✕</button>`;
+    d.addEventListener('click', e => {
+      if (e.target.classList.contains('bm-del')) {
+        bookmarks[k].splice(+e.target.dataset.i, 1);
+        LS.set('sds_bookmarks', bookmarks);
+        renderBookmarksTab();
+      } else { goToPage(bm.page); }
+    });
+    el.appendChild(d);
+  });
+}
+
+/* ── Progress ─────────────────────────────────────────── */
+function progKey() { return `${curFleet}/${curFile}`; }
+function trackPage() {
+  if (!curFile) return;
+  const k = progKey();
+  if (!progressData[k]) progressData[k] = { pages: [] };
+  if (!progressData[k].pages.includes(curPage)) {
+    progressData[k].pages.push(curPage);
+    LS.set('sds_progress', progressData);
+  }
+}
+
+document.getElementById('btn-open-prog').onclick = function () {
+  const content = document.getElementById('prog-content');
+  const keys = Object.keys(progressData);
+  if (!keys.length) { content.innerHTML = '<div class="empty">진도 데이터가 없습니다</div>'; }
+  else {
+    content.innerHTML = keys.map(k => {
+      const parts = k.split('/');
+      const fleet = parts[0], file = parts.slice(1).join('/');
+      const seen = progressData[k]?.pages?.length || 0;
+      return `<div class="prog-row">
+        <div class="prog-file">${fleet} — ${file}</div>
+        <div class="prog-sub">열람 페이지: ${seen}p</div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${Math.min(100,seen)}%"></div></div>
+      </div>`;
+    }).join('');
+  }
+  openModal('mb-prog');
+};
+
+/* ── Search ───────────────────────────────────────────── */
+document.getElementById('btn-open-search').onclick = function () {
+  if (!pdfDoc) { alert('PDF를 먼저 열어주세요.'); return; }
+  document.getElementById('search-q').value = '';
+  document.getElementById('search-count').textContent = '';
+  document.getElementById('search-results').innerHTML = '';
+  openModal('mb-search');
+  setTimeout(() => document.getElementById('search-q').focus(), 100);
+};
+document.getElementById('search-q').addEventListener('keydown', async function (e) {
+  if (e.key !== 'Enter') return;
+  const q = this.value.trim();
+  if (!q || !pdfDoc) return;
+  document.getElementById('search-results').innerHTML = '<div style="padding:8px"><span class="spin"></span> 검색 중…</div>';
+  document.getElementById('search-count').textContent = '';
+  const results = [];
+  for (let pn = 1; pn <= totalPg && results.length < 100; pn++) {
+    const text = await getPageText(pn);
+    const lo = text.toLowerCase(), lq = q.toLowerCase();
+    if (lo.includes(lq)) {
+      const idx = lo.indexOf(lq);
+      const excerpt = text.slice(Math.max(0, idx - 30), idx + 90).replace(/\s+/g, ' ');
+      results.push({ page: pn, excerpt });
+    }
+  }
+  document.getElementById('search-count').textContent = `"${q}" — ${results.length}건${results.length >= 100 ? ' (최대)' : ''}`;
+  const el = document.getElementById('search-results');
+  el.innerHTML = '';
+  if (!results.length) { el.innerHTML = '<div style="color:var(--fg3);font-size:12px;padding:8px;">결과 없음</div>'; return; }
+  results.forEach(r => {
+    const d = document.createElement('div');
+    d.className = 'sr-item';
+    const hi = r.excerpt.replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi'),
+      `<b style="color:var(--accent2)">$&</b>`);
+    d.innerHTML = `<span class="sr-pg">p.${r.page}</span>${hi}`;
+    d.onclick = () => { goToPage(r.page); closeModal('mb-search'); };
+    el.appendChild(d);
+  });
+});
+
+/* ── Text Extraction ──────────────────────────────────── */
+async function getPageText(pn) {
+  if (pageTextCache[pn]) return pageTextCache[pn];
+  if (!pdfDoc) return '';
+  try {
+    const page = await pdfDoc.getPage(pn);
+    const content = await page.getTextContent();
+    const text = content.items.map(i => i.str).join(' ');
+    pageTextCache[pn] = text;
+    return text;
+  } catch { return ''; }
+}
+
+async function extractSampleText(maxPg = 12, maxCh = 13000) {
+  if (!pdfDoc) return '';
+  const count = Math.min(maxPg, totalPg);
+  const pages = Array.from({ length: count }, (_, i) =>
+    Math.round(i * (totalPg - 1) / Math.max(count - 1, 1)) + 1);
+  const unique = [...new Set(pages)];
+  let text = '';
+  for (const pn of unique) {
+    const t = await getPageText(pn);
+    if (t) text += `\n\n[PAGE ${pn}/${totalPg}]\n${t.slice(0, 2500)}`;
+    if (text.length > maxCh) break;
+  }
+  return text.slice(0, maxCh);
+}
+
+/* ── Gemini API ───────────────────────────────────────── */
+const GM_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+const GM_FLASH = 'gemini-1.5-flash';
+
+function sysPrompt() {
+  return `당신은 티웨이항공 MCC 정비통제 수석 매니저(SE)이자 경험 많은 선배입니다.
+항공 전문용어는 영어 원문을 유지하고 괄호 안에 한국어 설명을 추가하세요.
+가독성을 위해 줄바꿈을 자주 하세요.
+현재 학습 기종: ${curFleet}`;
+}
+
+async function callGemini(messages, isJson = false) {
+  const key = getKey();
+  if (!key) throw new Error('Gemini API Key를 입력해주세요 (우측 상단)');
+  const res = await fetch(`${GM_BASE}/${GM_FLASH}:generateContent?key=${key}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: sysPrompt() }] },
+      contents: messages,
+      generationConfig: isJson
+        ? { temperature: 0.35, responseMimeType: 'application/json' }
+        : { temperature: 0.7 }
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `HTTP ${res.status}`);
+  }
+  const data = await res.json();
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+}
+
+/* ── Chat ─────────────────────────────────────────────── */
+function initChatSession() {
+  chatHistory = [];
+  addBubble('ai',
+    `✈️ <b>${curFleet} SDS AI 튜터</b> 시작<br>` +
+    `<small style="color:var(--fg3)">📂 ${curFile} (${totalPg}p)<br>` +
+    `• PDF 내용에 대해 질문하세요<br>` +
+    `• [현재 페이지 AI 분석] 버튼으로 해당 페이지 분석<br>` +
+    `• Ctrl+F: 검색 | ←→: 페이지 이동</small>`
+  );
+}
+
+function addBubble(role, html, id = null) {
+  const body = document.getElementById('chat-body');
+  const row = document.createElement('div');
+  row.className = `chat-row ${role}`;
+  const bub = document.createElement('div');
+  bub.className = `bubble ${role}`;
+  if (id) bub.id = id;
+  bub.innerHTML = html;
+  row.appendChild(bub);
+  body.appendChild(row);
+  body.scrollTop = body.scrollHeight;
+  return bub;
+}
+
+document.getElementById('chat-send').onclick = sendChat;
+document.getElementById('chat-input').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+  requestAnimationFrame(() => {
+    this.style.height = 'auto';
+    this.style.height = Math.min(110, this.scrollHeight) + 'px';
+  });
+});
+
+async function sendChat() {
+  const inp = document.getElementById('chat-input');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = ''; inp.style.height = 'auto';
+
+  addBubble('user', escapeHtml(msg).replace(/\n/g, '<br>'));
+  chatHistory.push({ role: 'user', parts: [{ text: msg }] });
+
+  const tid = 'typing_' + Date.now();
+  addBubble('ai', '<div class="dots"><span></span><span></span><span></span></div>', tid);
+  document.getElementById('chat-send').disabled = true;
+
+  try {
+    const reply = await callGemini(chatHistory);
+    document.getElementById(tid)?.closest('.chat-row')?.remove();
+    const formatted = reply.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\*(.*?)\*/g, '<i>$1</i>');
+    addBubble('ai', formatted);
+    chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+    if (chatHistory.length > 24) chatHistory = chatHistory.slice(-24);
+  } catch (err) {
+    document.getElementById(tid)?.closest('.chat-row')?.remove();
+    addBubble('ai', `❌ <b>오류:</b> ${escapeHtml(err.message)}`);
+  }
+  document.getElementById('chat-send').disabled = false;
+}
+
+document.getElementById('btn-analyze').onclick = async function () {
+  if (!pdfDoc) { alert('PDF를 먼저 열어주세요.'); return; }
+  switchTab('chat');
+  const text = await getPageText(curPage);
+  if (!text.trim()) {
+    addBubble('sys', `페이지 ${curPage}: 텍스트를 추출할 수 없습니다 (이미지 스캔 PDF 가능)`);
+    return;
+  }
+  const prompt = `다음 ${curFleet} SDS 내용(p.${curPage}/${totalPg})을 분석해서:\n1. 핵심 개념 요약\n2. 중요 수치/한계값\n3. 주의사항 및 인터락(Interlock)\n4. 예상 시험 포인트\n를 정리해주세요.\n\n${text.slice(0, 3500)}`;
+  addBubble('user', `📖 페이지 ${curPage} AI 분석 요청`);
+  chatHistory.push({ role: 'user', parts: [{ text: prompt }] });
+  const tid = 'typing_' + Date.now();
+  addBubble('ai', '<div class="dots"><span></span><span></span><span></span></div>', tid);
+  document.getElementById('chat-send').disabled = true;
+  try {
+    const reply = await callGemini(chatHistory);
+    document.getElementById(tid)?.closest('.chat-row')?.remove();
+    const formatted = reply.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+    addBubble('ai', formatted);
+    chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+  } catch (err) {
+    document.getElementById(tid)?.closest('.chat-row')?.remove();
+    addBubble('ai', `❌ ${escapeHtml(err.message)}`);
+  }
+  document.getElementById('chat-send').disabled = false;
+};
+
+/* ── Exam ─────────────────────────────────────────────── */
+document.getElementById('btn-start-exam').onclick = function () {
+  if (!pdfDoc) { alert('PDF를 먼저 열어주세요.'); return; }
+  openModal('mb-exam');
+};
+function setPreset(q, t) {
+  document.getElementById('ex-q-cnt').value = q;
+  document.getElementById('ex-t-min').value = t;
+}
+async function confirmExam() {
+  const q = parseInt(document.getElementById('ex-q-cnt').value) || 20;
+  const t = parseInt(document.getElementById('ex-t-min').value) || 50;
+  closeModal('mb-exam');
+  switchTab('exam');
+  await startExam(q, t);
+}
+
+async function startExam(qCount, tMin) {
+  quizData = []; userAnswers = {}; examDone = false; examPaused = false;
+  stopTimer();
+
+  const scroll = document.getElementById('exam-scroll');
+  const nav = document.getElementById('exam-nav');
+  nav.style.display = 'none';
+  document.getElementById('btn-submit').style.display = 'none';
+  document.getElementById('btn-pause').style.display = 'none';
+  document.getElementById('exam-timer').style.display = 'none';
+  document.getElementById('unanswered-lbl').style.display = 'none';
+
+  scroll.innerHTML = `<div class="empty">
+    <div style="font-size:26px;margin-bottom:10px"><span class="spin" style="width:26px;height:26px;border-width:3px;"></span></div>
+    Gemini AI가 ${qCount}문항 출제 중…<br>
+    <small style="color:var(--fg3)">SDS 내용 분석 중입니다. 잠시만 기다려주세요.</small>
+  </div>`;
+
+  try {
+    const sds = await extractSampleText();
+    if (!sds.trim()) throw new Error('PDF에서 텍스트를 추출할 수 없습니다.');
+
+    const key = getKey();
+    if (!key) throw new Error('Gemini API Key를 입력해주세요.');
+
+    const prompt = buildExamPrompt(qCount, sds);
+    const res = await fetch(`${GM_BASE}/${GM_FLASH}:generateContent?key=${key}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.35, responseMimeType: 'application/json' }
+      })
+    });
+    if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error?.message || `HTTP ${res.status}`); }
+
+    const data = await res.json();
+    let txt = (data.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+    if (!txt.startsWith('[')) { const m = txt.match(/\[[\s\S]*\]/); if (m) txt = m[0]; }
+    quizData = JSON.parse(txt);
+    if (!Array.isArray(quizData) || !quizData.length) throw new Error('문제 파싱 실패');
+
+    // Shuffle
+    quizData.sort(() => Math.random() - 0.5);
+
+    examTotal = tMin * 60;
+    examRemain = examTotal;
+    examRunning = true;
+    renderExamCards(qCount);
+    startTimer();
+
+    document.getElementById('btn-submit').style.display = '';
+    document.getElementById('btn-pause').style.display = '';
+    document.getElementById('exam-timer').style.display = '';
+    document.getElementById('unanswered-lbl').style.display = '';
+    updateUnanswered();
+
+  } catch (err) {
+    scroll.innerHTML = `<div class="empty"><div class="ei">❌</div>출제 실패<br><small style="color:var(--fg3)">${escapeHtml(err.message)}</small></div>`;
+  }
+}
+
+function buildExamPrompt(qCount, sdsText) {
+  const easy = Math.max(1, Math.round(qCount * 0.2));
+  const hard = Math.max(1, Math.round(qCount * 0.2));
+  const med = qCount - easy - hard;
+  return `당신은 티웨이항공 MCC 정비통제 수석 교관이며, 항공정비사 기종교육 실기평가를 출제합니다.
+아래 SDS 발췌(여러 페이지)를 기반으로 4지선다 정확히 ${qCount}문제를 출제하세요.
+
+난이도 배분:
+"difficulty":"easy" → ${easy}문제 | "difficulty":"medium" → ${med}문제 | "difficulty":"hard" → ${hard}문제
+
+핵심 원칙:
+• 실제 항공사 기종교육 시험 수준 • 단순 용어 암기형 최대 2문항 이내 • 나머지는 사고력/분석력
+
+출제 유형 다양화:
+A. 원리/작동형  B. 고장분석형  C. 시스템 상호작용형  D. 실무 시나리오형  E. 비교/구별형  F. 보호/인터락형
+
+오답 퀄리티:
+• 오답은 "그럴듯하지만 확실히 틀린" 것 • 4개 보기 길이 유사
+
+길이 제한:
+• question: 최대 120자 • options: 각 최대 65자 • explanation: 2~4문장
+
+언어: 한국어 출제, 항공 전문용어는 영어 병기 예) "Hydraulic system(유압계통)"
+
+출력 형식 (JSON ONLY, 다른 텍스트 없이):
+[
+  {
+    "question": "...",
+    "options": ["A선지","B선지","C선지","D선지"],
+    "answer": 0,
+    "difficulty": "easy|medium|hard",
+    "explanation": "..."
+  }
+]
+answer는 0~3 정수(정답 인덱스).
+
+SDS 발췌:
+${sdsText}`;
+}
+
+function renderExamCards() {
+  const scroll = document.getElementById('exam-scroll');
+  const nav = document.getElementById('exam-nav');
+  scroll.innerHTML = ''; nav.innerHTML = '';
+  nav.style.display = 'flex';
+
+  const DIFF = {
+    easy: { chip: 'chip-easy', label: '🟢 쉬움', navCls: 'an-easy', pts: 4 },
+    medium: { chip: 'chip-med', label: '🟡 보통', navCls: 'an-med', pts: 5 },
+    hard: { chip: 'chip-hard', label: '🔴 고난도', navCls: 'an-hard', pts: 7 }
+  };
+  const MK = ['①', '②', '③', '④'];
+
+  quizData.forEach((q, idx) => {
+    const d = DIFF[q.difficulty] || DIFF.medium;
+
+    // Nav button
+    const nb = document.createElement('button');
+    nb.className = 'q-nav'; nb.id = `qnav-${idx}`; nb.textContent = idx + 1;
+    nb.onclick = () => document.getElementById(`qcard-${idx}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    nav.appendChild(nb);
+
+    // Card
+    const card = document.createElement('div');
+    card.className = 'exam-card'; card.id = `qcard-${idx}`;
+    card.innerHTML = `
+      <div class="diff-chip ${d.chip}">${d.label} (${d.pts}점)</div>
+      <div class="exam-q">${idx + 1}. ${escapeHtml(q.question)}</div>
+      <div class="exam-opts">
+        ${q.options.map((o, oi) => `
+          <label class="exam-opt" id="opt-${idx}-${oi}">
+            <input type="radio" name="q${idx}" value="${oi}">
+            <span>${MK[oi]} ${escapeHtml(o)}</span>
+          </label>`).join('')}
+      </div>`;
+
+    // Radio listener
+    card.querySelectorAll('input[type=radio]').forEach(r => {
+      r.addEventListener('change', () => onAnswer(idx, parseInt(r.value)));
+    });
+
+    scroll.appendChild(card);
+  });
+}
+
+function onAnswer(qIdx, opt) {
+  userAnswers[qIdx] = opt;
+  const d = quizData[qIdx]?.difficulty || 'medium';
+  const cls = { easy: 'an-easy', medium: 'an-med', hard: 'an-hard' }[d] || 'an-med';
+  const nb = document.getElementById(`qnav-${qIdx}`);
+  if (nb) { nb.className = `q-nav ${cls}`; }
+  updateUnanswered();
+}
+
+function updateUnanswered() {
+  const total = quizData.length;
+  const un = total - Object.keys(userAnswers).length;
+  const el = document.getElementById('unanswered-lbl');
+  if (un === 0) { el.innerHTML = '<span class="green-txt">✅ 전체 응답!</span>'; }
+  else { el.innerHTML = `<span class="red-txt">미응답: ${un}</span>`; }
+}
+
+/* ── Timer ────────────────────────────────────────────── */
+function startTimer() {
+  updateTimerDisplay();
+  examInterval = setInterval(() => {
+    if (examPaused || !examRunning) return;
+    examRemain--;
+    updateTimerDisplay();
+    if (examRemain <= 0) { stopTimer(); submitExam(true); }
+  }, 1000);
+}
+function stopTimer() { if (examInterval) { clearInterval(examInterval); examInterval = null; } examRunning = false; }
+function updateTimerDisplay() {
+  const m = Math.floor(examRemain / 60), s = examRemain % 60;
+  const el = document.getElementById('exam-timer');
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.classList.toggle('warn', examRemain <= 300 && examRemain > 0);
+}
+
+document.getElementById('btn-pause').onclick = function () {
+  examPaused = !examPaused;
+  this.textContent = examPaused ? '▶ 재개' : '⏸ 일시정지';
+};
+document.getElementById('btn-submit').onclick = () => submitExam(false);
+
+function submitExam(timeUp = false) {
+  if (examDone) return;
+  const unanswered = quizData.length - Object.keys(userAnswers).length;
+  if (!timeUp && unanswered > 0) {
+    if (!confirm(`미응답 ${unanswered}문항이 있습니다 (0점 처리).\n제출하시겠습니까?`)) return;
+  }
+  examDone = true;
+  stopTimer();
+  document.getElementById('btn-submit').style.display = 'none';
+  document.getElementById('btn-pause').style.display = 'none';
+  document.getElementById('exam-timer').style.display = 'none';
+
+  const W = { easy: 4, medium: 5, hard: 7 };
+  let totalRaw = 0, earned = 0, correct = 0;
+  const wrongList = [];
+
+  quizData.forEach((q, idx) => {
+    const pts = W[q.difficulty] || 5;
+    totalRaw += pts;
+    const ua = userAnswers[idx];
+    const ok = (ua === q.answer);
+    if (ok) { earned += pts; correct++; }
+    else {
+      wrongList.push({
+        num: idx + 1, question: q.question, options: q.options,
+        userAnswer: ua !== undefined ? q.options[ua] : '미선택',
+        correctAnswer: q.options[q.answer],
+        explanation: q.explanation, difficulty: q.difficulty
+      });
+    }
+
+    // Style card
+    const card = document.getElementById(`qcard-${idx}`);
+    if (card) {
+      card.classList.add(ok ? 'card-correct' : 'card-wrong');
+      card.querySelectorAll('.exam-opt').forEach((opt, oi) => {
+        opt.style.pointerEvents = 'none';
+        if (oi === q.answer) opt.classList.add('opt-correct');
+        else if (oi === ua && !ok) opt.classList.add('opt-wrong');
+      });
+      if (!ok) {
+        const expl = document.createElement('div');
+        expl.className = 'exam-expl';
+        expl.textContent = `💡 ${q.explanation}`;
+        card.appendChild(expl);
+      }
+    }
+  });
+
+  const pct = totalRaw > 0 ? Math.round((earned / totalRaw) * 100) : 0;
+  const pass = pct >= 70;
+  const elapsed = examTotal - examRemain;
+  const em = Math.floor(elapsed / 60), es = elapsed % 60;
+
+  // Save history
+  const entry = {
+    date: new Date().toISOString(), fleet: curFleet, file: curFile,
+    score: pct, rawScore: earned, totalRaw,
+    correctCount: correct, totalCount: quizData.length,
+    timeElapsed: `${em}분 ${es}초`, wrong: wrongList
+  };
+  examHistory.unshift(entry);
+  if (examHistory.length > 50) examHistory = examHistory.slice(0, 50);
+  LS.set('sds_exam_history', examHistory);
+
+  // Result box
+  const scroll = document.getElementById('exam-scroll');
+  const rb = document.createElement('div');
+  rb.className = `result-box ${pass ? 'pass' : 'fail'}`;
+  rb.innerHTML = `
+    <div class="result-label" style="color:${pass ? 'var(--green)' : 'var(--red)'}">${pass ? '🎉 합격 (PASS)' : '😥 불합격 (FAIL)'}</div>
+    <div class="result-score" style="color:${pass ? 'var(--green)' : 'var(--red)'}">${pct}점</div>
+    <div class="result-sub">원점수 ${earned}/${totalRaw} · 정답 ${correct}/${quizData.length}문항<br>
+      ⏱️ ${em}분 ${es}초 · 합격기준 70점${timeUp ? ' · ⏰ 제한시간 종료' : ''}</div>
+  `;
+  scroll.insertBefore(rb, scroll.firstChild);
+  scroll.scrollTop = 0;
+  renderHistoryTab();
+}
+
+/* ── History ──────────────────────────────────────────── */
+function renderHistoryTab() {
+  const el = document.getElementById('history-scroll');
+  el.innerHTML = '';
+  if (!examHistory.length) {
+    el.innerHTML = '<div class="empty"><div class="ei">📊</div>시험 이력이 없습니다</div>';
+    return;
+  }
+  examHistory.forEach(entry => {
+    const pass = entry.score >= 70;
+    const date = new Date(entry.date).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const fleet = entry.fleet || '';
+    const card = document.createElement('div');
+    card.className = 'hist-card';
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="hist-score ${pass ? 'pass' : 'fail'}">${entry.score}점</div>
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:600">${fleet} — ${entry.file || '—'}</div>
+          <div class="hist-meta">${date} · ${entry.correctCount}/${entry.totalCount}문항 · ${entry.timeElapsed || ''}</div>
+        </div>
+        <span style="font-size:16px">${pass ? '✅' : '❌'}</span>
+      </div>
+      ${entry.wrong?.length ? `<div class="hist-wrong-hint">오답 ${entry.wrong.length}문항 → 클릭해서 오답노트 확인</div>` : ''}`;
+    card.onclick = () => showHistDetail(entry);
+    el.appendChild(card);
+  });
+}
+
+function showHistDetail(entry) {
+  const el = document.getElementById('hist-det-content');
+  const pass = entry.score >= 70;
+  const dateStr = new Date(entry.date).toLocaleDateString('ko-KR');
+  let html = `<div style="padding:10px;background:var(--bg3);border-radius:8px;font-size:13px;margin-bottom:12px">
+    ${dateStr} · ${entry.fleet} · <b style="color:${pass?'var(--green)':'var(--red)'}">${entry.score}점</b>
+    · ${entry.correctCount}/${entry.totalCount}문항
+  </div>`;
+  if (!entry.wrong?.length) {
+    html += '<div class="empty"><div class="ei">🎉</div>틀린 문제 없음!</div>';
+  } else {
+    html += entry.wrong.map(w => `
+      <div class="wn-item">
+        <div class="wn-q">Q${w.num}. ${escapeHtml(w.question)}</div>
+        <div class="wn-w">❌ 내 답: ${escapeHtml(w.userAnswer)}</div>
+        <div class="wn-c">✅ 정답: ${escapeHtml(w.correctAnswer)}</div>
+        <div class="wn-expl">💡 ${escapeHtml(w.explanation)}</div>
+      </div>`).join('');
+  }
+  el.innerHTML = html;
+  openModal('mb-hist');
+}
+
+/* ── Tabs ─────────────────────────────────────────────── */
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  const t = document.getElementById(`pane-${tab}`);
+  if (t) t.classList.add('active');
+}
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+/* ── Modals ───────────────────────────────────────────── */
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+document.querySelectorAll('.modal-bg').forEach(bg => {
+  bg.addEventListener('click', e => { if (e.target === bg) bg.classList.add('hidden'); });
+});
+
+/* ── Resize Handle ────────────────────────────────────── */
+(function setupResize() {
+  const handle = document.getElementById('resize-handle');
+  const left = document.getElementById('left-panel');
+  let dragging = false;
+  handle.addEventListener('mousedown', e => {
+    dragging = true; handle.classList.add('dragging'); e.preventDefault();
+  });
+  document.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const main = document.getElementById('main').getBoundingClientRect();
+    const pct = Math.max(30, Math.min(75, ((e.clientX - main.left) / main.width) * 100));
+    left.style.width = pct + '%';
+  });
+  document.addEventListener('mouseup', () => {
+    dragging = false; handle.classList.remove('dragging');
+  });
+})();
+
+/* ── Keyboard Shortcuts ───────────────────────────────── */
+document.addEventListener('keydown', e => {
+  const active = document.activeElement;
+  const typing = active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT';
+  if (!typing) {
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goToPage(curPage - 1); }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); goToPage(curPage + 1); }
+    if (e.key === 'Home') { e.preventDefault(); goToPage(1); }
+    if (e.key === 'End') { e.preventDefault(); goToPage(totalPg); }
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'f') { e.preventDefault(); document.getElementById('btn-open-search').click(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'b') { e.preventDefault(); addBookmark(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'e') { e.preventDefault(); switchTab('exam'); }
+});
+
+/* ── Utils ────────────────────────────────────────────── */
+function escapeHtml(str) {
+  if (str == null) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ── Init ─────────────────────────────────────────────── */
+(function init() {
+  renderHistoryTab();
+  renderBookmarksTab();
+  addBubble('ai',
+    `✈️ <b>SDS Master AI Tutor v7.0</b> — T'way Air<br>` +
+    `<small style="color:var(--fg3)">• PDF 파일을 열어 학습 시작 (SDS 파일은 로컬에서만 처리)<br>` +
+    `• Gemini API Key 입력 후 AI 기능 사용<br>` +
+    `• Ctrl+F: 검색 · Ctrl+B: 북마크 · Ctrl+E: 시험탭<br>` +
+    `• ←→: 페이지 이동 · Ctrl+휠: 확대/축소</small>`
+  );
+})();
+</script>
+</body>
+</html>
